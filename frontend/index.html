@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vignan University - Smart Eligibility System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        :root {
+            --primary: #1e3c72; --secondary: #2a5298; --accent: #00c9b7;
+            --success: #00b09b; --warning: #f39c12; --danger: #e74c3c;
+            --dark: #2c3e50; --light: #f8faff; --white: #ffffff; --gray: #6c757d;
+            --shadow-sm: 0 5px 20px rgba(0,0,0,0.05);
+            --shadow-md: 0 8px 30px rgba(0,0,0,0.1);
+            --shadow-lg: 0 15px 40px rgba(0,0,0,0.15);
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; overflow-x: hidden; }
+        .main-container { max-width: 1400px; margin: 0 auto; background: rgba(255,255,255,0.98); border-radius: 30px; box-shadow: var(--shadow-lg); overflow: hidden; }
+        .navbar-custom { background: linear-gradient(135deg, var(--primary), var(--secondary)); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; border-bottom: 3px solid var(--accent); }
+        .navbar-custom h2 { margin: 0; font-size: 1.8rem; font-weight: 700; color: var(--white); }
+        .navbar-custom h2 i { margin-right: 10px; color: var(--accent); }
+        .nav-links { display: flex; gap: 15px; flex-wrap: wrap; align-items: center; }
+        .nav-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: var(--white); padding: 10px 25px; border-radius: 50px; cursor: pointer; font-size: 0.95rem; font-weight: 500; transition: var(--transition); display: flex; align-items: center; gap: 8px; }
+        .nav-btn:hover { background: var(--accent); transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0,201,183,0.3); }
+        .logout-btn { background: linear-gradient(135deg, var(--danger), #c0392b); border: none; }
+        .dropdown { position: relative; display: inline-block; }
+        .dropbtn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: var(--white); padding: 10px 25px; border-radius: 50px; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+        .dropbtn:hover { background: var(--accent); transform: translateY(-2px); }
+        .dropdown-content { display: none; position: absolute; background: var(--white); min-width: 280px; box-shadow: var(--shadow-lg); border-radius: 15px; right: 0; margin-top: 10px; overflow: hidden; animation: slideDown 0.3s ease; z-index: 1000; }
+        .dropdown-content.show { display: block; }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        .dropdown-content a { color: var(--dark); padding: 18px 20px; text-decoration: none; display: flex; align-items: center; gap: 15px; transition: var(--transition); border-left: 4px solid transparent; cursor: pointer; }
+        .dropdown-content a:hover { background: #f8faff; border-left-color: var(--accent); }
+        .pages-container { padding: 30px; min-height: 600px; }
+        .page { display: none; animation: fadeInUp 0.5s ease; }
+        .page.active-page { display: block; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .card-custom { background: rgba(255,255,255,0.95); border-radius: 20px; padding: 25px; margin-bottom: 20px; box-shadow: var(--shadow-sm); transition: var(--transition); border: 1px solid rgba(255,255,255,0.2); }
+        .card-custom:hover { transform: translateY(-5px); box-shadow: var(--shadow-md); }
+        .form-container { max-width: 900px; margin: 0 auto; background: rgba(255,255,255,0.95); border-radius: 30px; padding: 40px; box-shadow: var(--shadow-lg); }
+        .form-title { text-align: center; color: var(--primary); margin-bottom: 30px; font-weight: 800; font-size: 2.2rem; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; color: var(--dark); font-weight: 600; }
+        .form-group label i { color: var(--accent); margin-right: 8px; }
+        .form-control { width: 100%; padding: 12px 18px; border: 2px solid #eef2f6; border-radius: 12px; transition: var(--transition); background: var(--light); }
+        .form-control:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(0,201,183,0.1); }
+        .btn { padding: 12px 30px; border: none; border-radius: 50px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: var(--transition); display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+        .btn-primary { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: var(--white); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(30,60,114,0.3); }
+        .btn-success { background: linear-gradient(135deg, var(--success), #00b09b); color: var(--white); }
+        .btn-block { width: 100%; }
+        .hero-section { position: relative; padding: 80px 40px; background: linear-gradient(135deg, rgba(30,60,114,0.9), rgba(42,82,152,0.9)); border-radius: 30px; margin-bottom: 40px; color: var(--white); text-align: center; min-height: 400px; display: flex; align-items: center; justify-content: center; }
+        .hero-section::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: url('https://images.pexels.com/photos/267885/pexels-photo-267885.jpeg?auto=compress&cs=tinysrgb&w=1920') center/cover; opacity: 0.2; z-index: 0; }
+        .hero-content { position: relative; z-index: 1; max-width: 800px; margin: 0 auto; }
+        .hero-section h1 { font-size: 3rem; font-weight: 800; margin-bottom: 20px; }
+        .hero-section p { font-size: 1.2rem; margin-bottom: 30px; }
+        .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; margin: 40px 0; }
+        .feature-card { background: var(--white); border-radius: 20px; padding: 30px; text-align: center; transition: var(--transition); border: 1px solid #eef2f6; }
+        .feature-card:hover { transform: translateY(-10px); box-shadow: var(--shadow-lg); }
+        .feature-card i { font-size: 3rem; color: var(--accent); margin-bottom: 20px; }
+        .feature-card h3 { font-size: 1.5rem; font-weight: 700; margin-bottom: 15px; color: var(--dark); }
+        .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; margin: 40px 0; }
+        .gallery-item { position: relative; border-radius: 20px; overflow: hidden; height: 250px; box-shadow: var(--shadow-md); transition: var(--transition); }
+        .gallery-item:hover { transform: translateY(-10px); }
+        .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: var(--transition); }
+        .gallery-item:hover img { transform: scale(1.1); }
+        .gallery-overlay { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(to top, rgba(0,0,0,0.8), transparent); color: var(--white); padding: 20px; transform: translateY(100%); transition: var(--transition); }
+        .gallery-item:hover .gallery-overlay { transform: translateY(0); }
+        .step-circle { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--secondary)); color: var(--white); display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 700; margin: 0 auto 20px; box-shadow: var(--shadow-md); }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 25px; margin-bottom: 30px; }
+        .stat-card { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: var(--white); padding: 30px; border-radius: 20px; position: relative; overflow: hidden; transition: var(--transition); }
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-card h3 { font-size: 3rem; margin-bottom: 5px; font-weight: 800; }
+        .stat-card i { position: absolute; bottom: 20px; right: 20px; font-size: 4rem; opacity: 0.2; }
+        .table-responsive { border-radius: 15px; overflow: hidden; box-shadow: var(--shadow-sm); }
+        table { width: 100%; border-collapse: collapse; background: var(--white); }
+        thead { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: var(--white); }
+        th, td { padding: 15px; border-bottom: 1px solid #eef2f6; }
+        tbody tr:hover { background: #f8faff; }
+        .job-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 25px; }
+        .job-card { background: var(--white); border-radius: 20px; padding: 25px; border: 1px solid #eef2f6; transition: var(--transition); }
+        .job-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); }
+        .job-card .company { color: var(--accent); font-weight: 600; text-transform: uppercase; }
+        .job-card .role { font-size: 1.4rem; font-weight: 700; margin: 10px 0; color: var(--dark); }
+        .badge { display: inline-block; padding: 6px 15px; border-radius: 50px; font-size: 0.85rem; font-weight: 600; margin-right: 5px; margin-bottom: 5px; }
+        .badge-success { background: #d4edda; color: #155724; }
+        .badge-info { background: #d1ecf1; color: #0c5460; }
+        .notification-item { padding: 20px; border-bottom: 1px solid #eef2f6; display: flex; justify-content: space-between; align-items: center; border-radius: 10px; }
+        .notification-item.unread { background: #e3f2fd; border-left: 4px solid var(--accent); }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 2000; backdrop-filter: blur(5px); }
+        .modal.active { display: flex; }
+        .modal-content { background: var(--white); padding: 40px; border-radius: 30px; max-width: 800px; width: 90%; max-height: 85vh; overflow-y: auto; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; border-bottom: 2px solid #eef2f6; padding-bottom: 15px; }
+        .close-btn { background: none; border: none; font-size: 2rem; cursor: pointer; transition: var(--transition); }
+        .close-btn:hover { color: var(--danger); transform: rotate(90deg); }
+        .empty-state { text-align: center; padding: 60px 20px; background: #f8faff; border-radius: 20px; }
+        .empty-state i { font-size: 4rem; color: #dee2e6; margin-bottom: 20px; }
+        .profile-icon-large { width: 100px; height: 100px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--secondary)); display: flex; align-items: center; justify-content: center; margin: 0 auto 15px; }
+        .profile-icon-large i { font-size: 3.5rem; color: var(--white); }
+        .profile-image { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid var(--accent); margin: 0 auto 15px; }
+        .info-row { display: flex; align-items: center; padding: 10px 0; border-bottom: 1px dashed #eef2f6; }
+        .info-row i { width: 30px; color: var(--accent); }
+        .info-row .label { width: 100px; font-weight: 600; color: var(--gray); }
+        footer { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: var(--white); padding: 20px; text-align: center; }
+        .university-logo { width: 50px; height: 50px; background: var(--white); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 15px; }
+        .university-logo i { font-size: 2rem; color: var(--primary); }
+        .toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; }
+        .toast { background: white; border-radius: 10px; padding: 15px 20px; margin-bottom: 10px; box-shadow: var(--shadow-lg); animation: slideInRight 0.3s ease; border-left: 4px solid var(--success); }
+        .toast.error { border-left-color: var(--danger); }
+        @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .forgot-password { text-align: right; margin-top: 5px; }
+        .forgot-password a { color: var(--accent); text-decoration: none; font-size: 0.9rem; }
+        .otp-input-group { display: flex; gap: 10px; justify-content: center; }
+        .otp-input { width: 50px; height: 60px; text-align: center; font-size: 1.5rem; font-weight: bold; border: 2px solid #eef2f6; border-radius: 10px; }
+        .photo-upload-area { border: 2px dashed var(--accent); border-radius: 20px; padding: 30px; text-align: center; cursor: pointer; margin-bottom: 20px; }
+        .photo-preview { max-width: 150px; max-height: 150px; border-radius: 50%; margin: 10px auto; border: 3px solid var(--accent); display: none; }
+        .step-indicator { display: flex; justify-content: center; margin: 30px 0; position: relative; }
+        .step-indicator::before { content: ''; position: absolute; top: 15px; left: 50px; right: 50px; height: 2px; background: #dee2e6; z-index: 1; }
+        .step-item { flex: 1; text-align: center; position: relative; z-index: 2; }
+        .step-number { width: 40px; height: 40px; border-radius: 50%; background: #dee2e6; color: var(--gray); display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; font-weight: bold; }
+        .step-item.active .step-number { background: var(--accent); color: white; }
+        .step-item.completed .step-number { background: var(--success); color: white; }
+        .btn-excel { background: linear-gradient(135deg, #1e7e34, #28a745); color: white; }
+        .spinner { border: 4px solid rgba(0,0,0,0.1); width: 36px; height: 36px; border-radius: 50%; border-left-color: var(--accent); animation: spin 1s ease infinite; margin: 20px auto; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @media (max-width: 768px) { .hero-section h1 { font-size: 2rem; } .gallery-grid { grid-template-columns: 1fr; } }
+    </style>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+</head>
+<body>
+<div class="main-container">
+    <div id="toastContainer" class="toast-container"></div>
+
+    <div class="navbar-custom">
+        <div style="display: flex; align-items: center;">
+            <div class="university-logo"><i class="fas fa-university"></i></div>
+            <h2><i class="fas fa-graduation-cap"></i> Vignan University</h2>
+        </div>
+        <div class="nav-links">
+            <button class="nav-btn" onclick="showPage('home')"><i class="fas fa-home"></i> Home</button>
+            <button class="nav-btn" onclick="showPage('login')"><i class="fas fa-sign-in-alt"></i> Login</button>
+            <div class="dropdown">
+                <button class="dropbtn" onclick="toggleDropdown(event)"><i class="fas fa-user-plus"></i> Register <i class="fas fa-chevron-down"></i></button>
+                <div class="dropdown-content" id="registerDropdown">
+                    <a onclick="closeDropdownAndShow('studentRegister')"><i class="fas fa-user-graduate"></i><div><strong>As Student</strong><small style="display:block;color:var(--gray);">Register for placements</small></div></a>
+                    <a onclick="closeDropdownAndShow('recruiterRegister')"><i class="fas fa-building"></i><div><strong>As Recruiter</strong><small style="display:block;color:var(--gray);">Hire from our campus</small></div></a>
+                </div>
+            </div>
+            <button class="nav-btn logout-btn" style="display:none;" id="logoutBtn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+    </div>
+
+    <div class="pages-container">
+        <!-- Home Page -->
+        <div id="homePage" class="page active-page">
+            <div class="hero-section" data-aos="fade-up">
+                <div class="hero-content">
+                    <h1>Smart Eligibility & Student Shortlisting System</h1>
+                    <p>Revolutionizing campus placements with AI-powered matching and automated eligibility checking.</p>
+                    <div><button class="btn btn-primary me-3" onclick="showPage('studentRegister')"><i class="fas fa-user-graduate"></i> Student Registration</button>
+                    <button class="btn btn-success" onclick="showPage('recruiterRegister')"><i class="fas fa-building"></i> Recruiter Registration</button></div>
+                </div>
+            </div>
+            <div class="gallery-grid">
+                <div class="gallery-item"><img src="https://images.pexels.com/photos/256490/pexels-photo-256490.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Campus"><div class="gallery-overlay"><h5>Vignan Campus</h5><p>State-of-the-art facilities</p></div></div>
+                <div class="gallery-item"><img src="https://images.pexels.com/photos/207691/pexels-photo-207691.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Students"><div class="gallery-overlay"><h5>Student Life</h5><p>Academic excellence</p></div></div>
+                <div class="gallery-item"><img src="https://images.pexels.com/photos/267885/pexels-photo-267885.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Graduation"><div class="gallery-overlay"><h5>Graduation Day</h5><p>Celebrating success</p></div></div>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-card"><i class="fas fa-robot"></i><h3>AI-Powered Matching</h3><p>Advanced algorithms match student profiles with job requirements.</p></div>
+                <div class="feature-card"><i class="fas fa-file-excel"></i><h3>Smart Export</h3><p>Generate comprehensive Excel reports with detailed analytics.</p></div>
+                <div class="feature-card"><i class="fas fa-bell"></i><h3>Real-time Alerts</h3><p>Instant notifications for all placement activities.</p></div>
+            </div>
+            <div class="card-custom mt-4"><h3 class="text-center mb-5">How It Works</h3><div class="row">
+                <div class="col-md-3 text-center mb-4"><div class="step-circle">1</div><h5>Profile Creation</h5><p class="text-muted">Students create comprehensive profiles</p></div>
+                <div class="col-md-3 text-center mb-4"><div class="step-circle">2</div><h5>Job Posting</h5><p class="text-muted">Recruiters post opportunities with criteria</p></div>
+                <div class="col-md-3 text-center mb-4"><div class="step-circle">3</div><h5>Smart Matching</h5><p class="text-muted">System automatically shortlists candidates</p></div>
+                <div class="col-md-3 text-center mb-4"><div class="step-circle">4</div><h5>Placement Drive</h5><p class="text-muted">Coordinator manages the process seamlessly</p></div>
+            </div></div>
+        </div>
+
+        <!-- Login Page -->
+        <div id="loginPage" class="page">
+            <div class="form-container" data-aos="fade-up">
+                <div class="text-center mb-4"><div class="profile-icon-large"><i class="fas fa-user-circle"></i></div><h2 class="form-title">Welcome Back</h2><p class="text-muted">Please login to access your dashboard</p></div>
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="form-group"><label><i class="fas fa-id-card"></i> Username / Email</label><input type="text" class="form-control" id="loginUsername" placeholder="Enter your username or email" required><small class="info-text">Students: Registration Number | Recruiters: Company Email | Coordinators: University Email</small></div>
+                    <div class="form-group"><label><i class="fas fa-lock"></i> Password</label><input type="password" class="form-control" id="loginPassword" placeholder="Enter your password" required><div class="forgot-password"><a href="#" onclick="showForgotPasswordModal(); return false;"><i class="fas fa-key"></i> Forgot Password?</a></div></div>
+                    <div class="form-group"><label><i class="fas fa-user-tag"></i> Login As</label><select class="form-control" id="loginUserType" required onchange="updateLoginPlaceholder()"><option value="" disabled selected>Select user type</option><option value="student">Student</option><option value="recruiter">Recruiter</option><option value="coordinator">Placement Coordinator</option></select></div>
+                    <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-sign-in-alt"></i> Login</button>
+                </form>
+                <hr class="my-4">
+                <div class="text-center"><p class="mb-3">Don't have an account?</p><div class="row g-3"><div class="col-6"><button class="btn btn-outline-primary w-100" onclick="showPage('studentRegister')"><i class="fas fa-user-graduate"></i> Student</button></div><div class="col-6"><button class="btn btn-outline-success w-100" onclick="showPage('recruiterRegister')"><i class="fas fa-building"></i> Recruiter</button></div></div><p class="mt-3 text-muted small"><i class="fas fa-info-circle"></i> Coordinator accounts are created by administration</p></div>
+            </div>
+        </div>
+
+        <!-- Student Registration Page -->
+        <div id="studentRegisterPage" class="page">
+            <div class="form-container"><div class="text-center mb-4"><div class="profile-icon-large"><i class="fas fa-user-graduate"></i></div><h2 class="form-title">Student Registration</h2><p class="text-muted">Join the Vignan placement community</p></div>
+            <form id="studentRegForm" onsubmit="handleStudentRegister(event)" enctype="multipart/form-data">
+                <div class="card-custom"><h5 class="mb-4"><i class="fas fa-user-circle" style="color:var(--accent);"></i> Personal Information</h5>
+                <div class="photo-upload-area" onclick="document.getElementById('studentPhoto').click()"><i class="fas fa-cloud-upload-alt"></i><p>Click to upload photo (Optional)</p><small>Supported: JPG, PNG (Max 5MB)</small><img id="photoPreview" class="photo-preview" src="#"></div>
+                <input type="file" id="studentPhoto" name="photo" accept="image/*" style="display:none" onchange="previewImage(this)">
+                <div class="row"><div class="col-md-6"><div class="form-group"><label><i class="fas fa-id-card"></i> Registration Number *</label><input type="text" class="form-control" id="studentRegNo" name="regNo" required></div></div><div class="col-md-6"><div class="form-group"><label><i class="fas fa-user"></i> Full Name *</label><input type="text" class="form-control" id="studentName" name="name" required></div></div></div>
+                <div class="row"><div class="col-md-6"><div class="form-group"><label><i class="fas fa-calendar-alt"></i> Date of Birth *</label><input type="date" class="form-control" id="studentDOB" name="dob" required onchange="validateDOB(this)"></div></div><div class="col-md-6"><div class="form-group"><label><i class="fas fa-venus-mars"></i> Gender *</label><select class="form-control" id="studentGender" name="gender" required><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select></div></div></div>
+                <div class="row"><div class="col-md-6"><div class="form-group"><label><i class="fas fa-envelope"></i> Email *</label><input type="email" class="form-control" id="studentEmail" name="email" required></div></div><div class="col-md-6"><div class="form-group"><label><i class="fas fa-phone"></i> Phone *</label><input type="tel" class="form-control" id="studentPhone" name="phone" required></div></div></div></div>
+                <div class="card-custom"><h5 class="mb-4"><i class="fas fa-graduation-cap" style="color:var(--accent);"></i> Academic Information</h5>
+                <div class="row"><div class="col-md-4"><div class="form-group"><label><i class="fas fa-code-branch"></i> Branch *</label><select class="form-control" id="studentBranch" name="branch" required><option value="CSE">CSE</option><option value="ECE">ECE</option><option value="EEE">EEE</option><option value="MECH">MECH</option><option value="CIVIL">CIVIL</option><option value="IT">IT</option></select></div></div>
+                <div class="col-md-4"><div class="form-group"><label><i class="fas fa-calendar"></i> Year *</label><select class="form-control" id="studentYear" name="year" required><option value="1">1st Year</option><option value="2">2nd Year</option><option value="3">3rd Year</option><option value="4">4th Year</option></select></div></div>
+                <div class="col-md-4"><div class="form-group"><label><i class="fas fa-chart-line"></i> CGPA *</label><input type="number" step="0.01" min="0" max="10" class="form-control" id="studentCGPA" name="cgpa" required></div></div></div>
+                <div class="row"><div class="col-md-4"><div class="form-group"><label><i class="fas fa-exclamation-triangle"></i> Backlogs *</label><input type="number" min="0" class="form-control" id="studentBacklogs" name="backlogs" value="0" required></div></div>
+                <div class="col-md-4"><div class="form-group"><label><i class="fas fa-school"></i> 10th % *</label><input type="number" step="0.01" min="0" max="100" class="form-control" id="studentTenth" name="tenth" required></div></div>
+                <div class="col-md-4"><div class="form-group"><label><i class="fas fa-school"></i> 12th % *</label><input type="number" step="0.01" min="0" max="100" class="form-control" id="studentTwelfth" name="twelfth" required></div></div></div>
+                <div class="form-group"><label><i class="fas fa-code"></i> Skills (comma separated) *</label><textarea class="form-control" id="studentSkills" name="skills" rows="2" placeholder="Python, Java, SQL" required></textarea></div></div>
+                <div class="card-custom"><h5 class="mb-4"><i class="fas fa-lock" style="color:var(--accent);"></i> Account Security</h5><div class="row"><div class="col-md-6"><div class="form-group"><label><i class="fas fa-lock"></i> Password *</label><input type="password" class="form-control" id="studentPassword" name="password" required minlength="6"></div></div><div class="col-md-6"><div class="form-group"><label><i class="fas fa-lock"></i> Confirm Password *</label><input type="password" class="form-control" id="studentConfirmPassword" required></div></div></div></div>
+                <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-user-plus"></i> Register</button>
+            </form></div>
+        </div>
+
+        <!-- Recruiter Registration Page -->
+        <div id="recruiterRegisterPage" class="page">
+            <div class="form-container"><div class="text-center mb-4"><div class="profile-icon-large" style="background:linear-gradient(135deg,var(--success),#00b09b);"><i class="fas fa-building"></i></div><h2 class="form-title">Recruiter Registration</h2><p class="text-muted">Partner with Vignan University for talent acquisition</p></div>
+            <form id="recruiterRegForm" onsubmit="handleRecruiterRegister(event)">
+                <div class="card-custom"><h5 class="mb-4"><i class="fas fa-building" style="color:var(--accent);"></i> Company Information</h5>
+                <div class="row"><div class="col-md-6"><div class="form-group"><label>Company Name *</label><input type="text" class="form-control" id="companyName" required></div></div><div class="col-md-6"><div class="form-group"><label>Company Website</label><input type="url" class="form-control" id="companyWebsite"></div></div></div>
+                <div class="form-group"><label>Company Address *</label><textarea class="form-control" id="companyAddress" rows="2" required></textarea></div>
+                <div class="form-group"><label>Industry Type *</label><select class="form-control" id="industryType" required><option value="technology">Technology / IT</option><option value="finance">Banking & Finance</option><option value="consulting">Consulting</option><option value="manufacturing">Manufacturing</option><option value="healthcare">Healthcare</option><option value="education">Education</option><option value="other">Other</option></select></div></div>
+                <div class="card-custom"><h5 class="mb-4"><i class="fas fa-user-tie" style="color:var(--accent);"></i> Contact Person Details</h5>
+                <div class="row"><div class="col-md-6"><div class="form-group"><label>Contact Person Name *</label><input type="text" class="form-control" id="contactName" required></div></div><div class="col-md-6"><div class="form-group"><label>Designation *</label><input type="text" class="form-control" id="contactDesignation" required></div></div></div>
+                <div class="row"><div class="col-md-6"><div class="form-group"><label>Email *</label><input type="email" class="form-control" id="contactEmail" required></div></div><div class="col-md-6"><div class="form-group"><label>Phone *</label><input type="tel" class="form-control" id="contactPhone" required></div></div></div>
+                <div class="row"><div class="col-md-6"><div class="form-group"><label>Password *</label><input type="password" class="form-control" id="recruiterPassword" required minlength="6"></div></div><div class="col-md-6"><div class="form-group"><label>Confirm Password *</label><input type="password" class="form-control" id="recruiterConfirmPassword" required></div></div></div></div>
+                <button type="submit" class="btn btn-success btn-block"><i class="fas fa-building"></i> Register as Recruiter</button>
+            </form></div>
+        </div>
+
+        <!-- Student Dashboard -->
+        <div id="studentDashboardPage" class="page">
+            <div id="studentDashboardLoader" class="text-center py-5"><div class="spinner"></div><p>Loading your dashboard...</p></div>
+            <div id="studentDashboardContent" style="display:none;"><div class="row"><div class="col-lg-3"><div class="card-custom"><div class="d-flex justify-content-between"><div class="text-center flex-grow-1"><img id="studentProfilePhoto" class="profile-image" src="#" style="display:none"><div class="profile-icon-large" id="studentProfileIcon"><i class="fas fa-user-graduate"></i></div><h4 id="studentProfileName">-</h4><p id="studentProfileRegNo">-</p></div><button class="btn btn-sm btn-outline-primary" onclick="openEditProfileModal()"><i class="fas fa-edit"></i> Edit</button></div><hr>
+                <div class="info-row"><i class="fas fa-graduation-cap"></i><span class="label">Branch:</span><span id="studentProfileBranch">-</span></div>
+                <div class="info-row"><i class="fas fa-calendar"></i><span class="label">Year:</span><span id="studentProfileYear">-</span></div>
+                <div class="info-row"><i class="fas fa-chart-line"></i><span class="label">CGPA:</span><span id="studentProfileCGPA">-</span></div>
+                <div class="info-row"><i class="fas fa-venus-mars"></i><span class="label">Gender:</span><span id="studentProfileGender">-</span></div>
+                <div class="info-row"><i class="fas fa-trophy"></i><span class="label">10th:</span><span id="studentProfileTenth">-</span></div>
+                <div class="info-row"><i class="fas fa-trophy"></i><span class="label">12th:</span><span id="studentProfileTwelfth">-</span></div>
+                <div class="info-row"><i class="fas fa-exclamation-triangle"></i><span class="label">Backlogs:</span><span id="studentProfileBacklogs">-</span></div>
+                <div class="info-row"><i class="fas fa-phone"></i><span class="label">Phone:</span><span id="studentProfilePhone">-</span></div>
+                <div class="info-row"><i class="fas fa-envelope"></i><span class="label">Email:</span><span id="studentProfileEmail">-</span></div>
+                <hr><h6 class="fw-bold mb-3"><i class="fas fa-code"></i> Skills</h6><div id="studentProfileSkills"></div></div></div>
+                <div class="col-lg-9"><div class="card-custom"><div class="d-flex justify-content-between align-items-center mb-3"><h5><i class="fas fa-bell"></i> Notifications</h5><span class="badge bg-warning" id="notificationCount">0</span></div><div id="notificationsList"><div class="empty-state"><i class="fas fa-bell-slash"></i><h4>No Notifications</h4></div></div></div>
+                <div class="card-custom"><h5 class="mb-4"><i class="fas fa-briefcase"></i> Eligible Jobs (<span id="eligibleJobsCount">0</span>)</h5><div class="job-grid" id="eligibleJobsList"><div class="empty-state"><i class="fas fa-briefcase"></i><h4>No Eligible Jobs</h4><p>Jobs matching your profile will appear here</p></div></div></div></div></div></div>
+        </div>
+
+        <!-- Recruiter Dashboard -->
+        <div id="recruiterDashboardPage" class="page">
+            <div id="recruiterDashboardLoader" class="text-center py-5"><div class="spinner"></div><p>Loading your dashboard...</p></div>
+            <div id="recruiterDashboardContent" style="display:none;"><div class="stats-grid"><div class="stat-card"><h3 id="totalJobsCount">0</h3><p>Total Jobs Posted</p><i class="fas fa-briefcase"></i></div><div class="stat-card"><h3 id="activeJobsCount">0</h3><p>Active Jobs</p><i class="fas fa-check-circle"></i></div></div>
+            <div class="card-custom"><div class="d-flex justify-content-between align-items-center mb-4"><h5><i class="fas fa-briefcase"></i> Your Job Postings</h5><button class="btn btn-primary" onclick="showPostJobModal()"><i class="fas fa-plus"></i> Post New Job</button></div><div class="job-grid" id="recruiterJobsList"><div class="empty-state"><i class="fas fa-briefcase"></i><h4>No Jobs Posted</h4><button class="btn btn-primary" onclick="showPostJobModal()">Post Your First Job</button></div></div></div>
+            <div class="card-custom mt-4"><h5><i class="fas fa-bell"></i> Recent Notifications</h5><div id="recruiterNotificationsList"><div class="empty-state"><i class="fas fa-bell-slash"></i><h4>No Notifications</h4></div></div></div></div>
+        </div>
+
+        <!-- Coordinator Dashboard -->
+        <div id="coordinatorDashboardPage" class="page">
+            <div id="coordinatorDashboardLoader" class="text-center py-5"><div class="spinner"></div><p>Loading dashboard...</p></div>
+            <div id="coordinatorDashboardContent" style="display:none;"><div class="stats-grid"><div class="stat-card"><h3 id="totalStudentsCount">0</h3><p>Total Students</p><i class="fas fa-users"></i></div><div class="stat-card"><h3 id="totalRecruitersCount">0</h3><p>Active Recruiters</p><i class="fas fa-building"></i></div><div class="stat-card"><h3 id="totalCoordJobsCount">0</h3><p>Active Jobs</p><i class="fas fa-briefcase"></i></div></div>
+            <div class="card-custom"><h5><i class="fas fa-list"></i> Recent Job Posts</h5><div class="table-responsive"><table class="table"><thead><tr><th>Company</th><th>Role</th><th>Posted Date</th><th>Last Date</th><th>Eligible Students</th><th>Actions</th></tr></thead><tbody id="coordinatorJobsList"><tr><td colspan="6" class="text-center py-5"><i class="fas fa-briefcase fa-3x text-muted mb-3"></i><h5>No Job Posts Available</h5></td></tr></tbody></table></div></div></div>
+        </div>
+
+        <!-- Eligible Students Page -->
+        <div id="eligibleStudentsPage" class="page">
+            <div id="eligibleStudentsLoader" class="text-center py-5"><div class="spinner"></div><p>Loading eligible students...</p></div>
+            <div id="eligibleStudentsContent" style="display:none;"><div class="card-custom mb-4"><div class="row align-items-center"><div class="col-md-8"><h4 id="eligibleJobCompany">-</h4><h5 id="eligibleJobRole">-</h5></div><div class="col-md-4 text-end"><button class="btn btn-excel" onclick="downloadExcelFromPage()"><i class="fas fa-file-excel"></i> Download Excel</button></div></div></div>
+            <div class="card-custom"><h5><i class="fas fa-users"></i> Eligible Students (<span id="eligibleStudentsCount">0</span>)</h5><div class="table-responsive"><table class="table"><thead><tr><th>Photo</th><th>Reg No</th><th>Name</th><th>Branch</th><th>CGPA</th><th>Backlogs</th><th>10th</th><th>12th</th><th>Skills</th><th>Contact</th></tr></thead><tbody id="eligibleStudentsTable"><tr><td colspan="10" class="text-center py-5"><i class="fas fa-users fa-3x text-muted mb-3"></i><h5>No Eligible Students Found</h5></td></tr></tbody></table></div></div></div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="editProfileModal" class="modal"><div class="modal-content"><div class="modal-header"><h3><i class="fas fa-user-edit"></i> Edit Profile</h3><button class="close-btn" onclick="hideEditProfileModal()">&times;</button></div>
+    <form id="editProfileForm" onsubmit="handleEditProfile(event)" enctype="multipart/form-data"><input type="hidden" id="editRegNo" name="regNo"><div class="text-center mb-4"><div class="position-relative d-inline-block"><img id="editProfilePhotoPreview" class="profile-image" src="#" style="width:120px;height:120px;cursor:pointer" onclick="document.getElementById('editPhotoInput').click()"><div class="position-absolute bottom-0 end-0 bg-primary rounded-circle p-2" style="cursor:pointer" onclick="document.getElementById('editPhotoInput').click()"><i class="fas fa-camera text-white"></i></div></div><input type="file" id="editPhotoInput" name="photo" accept="image/*" style="display:none" onchange="previewEditImage(this)"><p class="text-muted small mt-2">Click on photo to change</p></div>
+    <div class="row"><div class="col-md-6"><input type="text" class="form-control" id="editName" name="name" placeholder="Full Name" required></div><div class="col-md-6"><select class="form-control" id="editGender" name="gender"><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select></div></div>
+    <div class="row mt-2"><div class="col-md-6"><input type="email" class="form-control" id="editEmail" name="email" placeholder="Email" required></div><div class="col-md-6"><input type="tel" class="form-control" id="editPhone" name="phone" placeholder="Phone" required></div></div>
+    <div class="row mt-2"><div class="col-md-4"><select class="form-control" id="editBranch" name="branch"><option value="CSE">CSE</option><option value="ECE">ECE</option><option value="EEE">EEE</option><option value="MECH">MECH</option><option value="CIVIL">CIVIL</option><option value="IT">IT</option></select></div><div class="col-md-4"><select class="form-control" id="editYear" name="year"><option value="1">1st Year</option><option value="2">2nd Year</option><option value="3">3rd Year</option><option value="4">4th Year</option></select></div><div class="col-md-4"><input type="number" step="0.01" min="0" max="10" class="form-control" id="editCGPA" name="cgpa" placeholder="CGPA" required></div></div>
+    <div class="row mt-2"><div class="col-md-4"><input type="number" min="0" class="form-control" id="editBacklogs" name="backlogs" placeholder="Backlogs"></div><div class="col-md-4"><input type="number" step="0.01" min="0" max="100" class="form-control" id="editTenth" name="tenth" placeholder="10th %"></div><div class="col-md-4"><input type="number" step="0.01" min="0" max="100" class="form-control" id="editTwelfth" name="twelfth" placeholder="12th %"></div></div>
+    <textarea class="form-control mt-2" id="editSkills" name="skills" rows="2" placeholder="Skills (comma separated)" required></textarea>
+    <div class="text-center mt-4"><button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Changes</button><button type="button" class="btn btn-secondary ms-2" onclick="hideEditProfileModal()"><i class="fas fa-times"></i> Cancel</button></div></form></div></div>
+
+    <div id="forgotPasswordModal" class="modal"><div class="modal-content"><div class="modal-header"><h3><i class="fas fa-key"></i> Reset Password</h3><button class="close-btn" onclick="hideForgotPasswordModal()">&times;</button></div>
+    <div class="step-indicator"><div class="step-item active" id="step1Indicator"><div class="step-number">1</div><div class="step-label">Email</div></div><div class="step-item" id="step2Indicator"><div class="step-number">2</div><div class="step-label">OTP</div></div><div class="step-item" id="step3Indicator"><div class="step-number">3</div><div class="step-label">New Password</div></div></div>
+    <div id="forgotStep1"><div class="form-group"><label>Email Address</label><input type="email" class="form-control" id="resetEmail" placeholder="Enter your email" required></div><div class="form-group"><label>Account Type</label><select class="form-control" id="resetUserType" required><option value="student">Student</option><option value="recruiter">Recruiter</option></select></div><button class="btn btn-primary btn-block" onclick="sendOTP()"><i class="fas fa-paper-plane"></i> Send OTP</button></div>
+    <div id="forgotStep2" style="display:none"><div class="form-group"><label>Enter OTP</label><div class="otp-input-group"><input type="text" class="otp-input" id="otp1" maxlength="1"><input type="text" class="otp-input" id="otp2" maxlength="1"><input type="text" class="otp-input" id="otp3" maxlength="1"><input type="text" class="otp-input" id="otp4" maxlength="1"><input type="text" class="otp-input" id="otp5" maxlength="1"><input type="text" class="otp-input" id="otp6" maxlength="1"></div></div><div class="text-center mb-3"><span id="timer" class="timer"></span></div><div class="text-center mb-3"><small>Didn't receive OTP? <a href="#" onclick="resendOTP()">Resend</a></small></div><button class="btn btn-success btn-block" onclick="verifyOTP()"><i class="fas fa-check-circle"></i> Verify OTP</button><button class="btn btn-link btn-block mt-2" onclick="goToForgotStep1()"><i class="fas fa-arrow-left"></i> Back</button></div>
+    <div id="forgotStep3" style="display:none"><div class="form-group"><label>New Password</label><input type="password" class="form-control" id="newPassword" placeholder="Enter new password" required minlength="6"></div><div class="form-group"><label>Confirm New Password</label><input type="password" class="form-control" id="confirmNewPassword" placeholder="Confirm new password" required></div><button class="btn btn-primary btn-block" onclick="resetPassword()"><i class="fas fa-save"></i> Reset Password</button><button class="btn btn-link btn-block mt-2" onclick="goToForgotStep1()"><i class="fas fa-arrow-left"></i> Back</button></div></div></div>
+
+    <div id="postJobModal" class="modal"><div class="modal-content"><div class="modal-header"><h3><i class="fas fa-briefcase"></i> Post New Job Opening</h3><button class="close-btn" onclick="hidePostJobModal()">&times;</button></div>
+    <form id="postJobForm" onsubmit="handlePostJob(event)"><input type="hidden" id="recruiterEmail"><input type="hidden" id="companyNameHidden"><div class="form-group"><label>Job Title *</label><input type="text" class="form-control" id="jobTitle" required></div><div class="form-group"><label>Job Description *</label><textarea class="form-control" id="jobDescription" rows="3" required></textarea></div><div class="row"><div class="col-md-6"><div class="form-group"><label>Location *</label><input type="text" class="form-control" id="jobLocation" required></div></div><div class="col-md-6"><div class="form-group"><label>Last Date *</label><input type="date" class="form-control" id="jobLastDate" required></div></div></div><div class="form-group"><label>Salary Package</label><input type="text" class="form-control" id="jobSalary" placeholder="e.g., 12 LPA"></div><div class="row"><div class="col-md-4"><div class="form-group"><label>Min 10th %</label><input type="number" step="0.01" min="0" max="100" class="form-control" id="jobMinTenth"></div></div><div class="col-md-4"><div class="form-group"><label>Min 12th %</label><input type="number" step="0.01" min="0" max="100" class="form-control" id="jobMinTwelfth"></div></div><div class="col-md-4"><div class="form-group"><label>Min CGPA</label><input type="number" step="0.1" min="0" max="10" class="form-control" id="jobMinCGPA"></div></div></div><div class="form-group"><label>Eligible Branches</label><select class="form-control" id="jobBranches" multiple size="3"><option value="CSE">CSE</option><option value="ECE">ECE</option><option value="EEE">EEE</option><option value="MECH">MECH</option><option value="CIVIL">CIVIL</option><option value="IT">IT</option></select><small>Hold Ctrl/Cmd to select multiple</small></div><div class="form-group"><label>Required Skills</label><textarea class="form-control" id="jobSkills" rows="2"></textarea></div><button type="submit" class="btn btn-primary btn-block"><i class="fas fa-paper-plane"></i> Post Job</button></form></div></div>
+
+    <footer><p><i class="fas fa-copyright"></i> 2026 Vignan University - Smart Eligibility System. All Rights Reserved.</p></footer>
+</div>
+
+<script>
+    const API_BASE_URL = 'http://localhost:50005/api';
+    const BASE_URL = 'http://localhost:50005';
+    let currentUser = null;
+    let currentJobIdForExport = null;
+    let resetEmail = '', resetUserType = '', otpTimer;
+    let timeLeft = 600;
+
+    AOS.init({ duration: 800, once: true });
+
+    function showToast(message, type = 'success') {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `<div><i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}" style="margin-right:10px;color:${type === 'success' ? '#00b09b' : '#e74c3c'}"></i>${message}</div>`;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+
+    async function testBackendConnection() {
+        try {
+            const response = await fetch(`${API_BASE_URL}/health`);
+            if (response.ok) { console.log("✅ Backend connected"); return true; }
+            else { showToast('Cannot connect to server', 'error'); return false; }
+        } catch (error) { showToast('Server not running', 'error'); return false; }
+    }
+
+    function toggleDropdown(event) { event.preventDefault(); event.stopPropagation(); document.getElementById('registerDropdown').classList.toggle('show'); }
+    function closeDropdownAndShow(pageId) { document.getElementById('registerDropdown').classList.remove('show'); showPage(pageId); }
+    window.onclick = function(event) { if (!event.target.matches('.dropbtn')) { document.querySelectorAll('.dropdown-content').forEach(d => d.classList.remove('show')); } }
+    
+    function updateLoginPlaceholder() {
+        const type = document.getElementById('loginUserType').value;
+        const input = document.getElementById('loginUsername');
+        if (type === 'student') input.placeholder = 'Enter registration number';
+        else if (type === 'recruiter') input.placeholder = 'Enter company email';
+        else if (type === 'coordinator') input.placeholder = 'Enter university email';
+    }
+
+    function showPage(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+        document.getElementById(pageId + 'Page').classList.add('active-page');
+        if (pageId === 'home') document.getElementById('logoutBtn').style.display = 'none';
+        else if (pageId.includes('Dashboard')) {
+            document.getElementById('logoutBtn').style.display = 'inline-block';
+            if (pageId === 'studentDashboard' && currentUser) loadStudentDashboard(currentUser.id);
+            else if (pageId === 'recruiterDashboard' && currentUser) loadRecruiterDashboard(currentUser.id);
+            else if (pageId === 'coordinatorDashboard' && currentUser) loadCoordinatorDashboard(currentUser.id);
+        } else document.getElementById('logoutBtn').style.display = 'none';
+        window.scrollTo(0, 0);
+    }
+
+    function previewImage(input) {
+        const preview = document.getElementById('photoPreview');
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = e => { preview.src = e.target.result; preview.style.display = 'block'; };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function validateDOB(input) {
+        const help = document.getElementById('dobHelp');
+        if (!input.value) { help.innerHTML = 'Select date of birth'; help.style.color = 'var(--accent)'; return false; }
+        const age = Math.floor((new Date() - new Date(input.value)) / (365.25 * 24 * 60 * 60 * 1000));
+        if (age < 18) { help.innerHTML = `⚠️ Must be 18+ years (Current: ${age})`; help.style.color = 'var(--danger)'; return false; }
+        else { help.innerHTML = `✅ Age: ${age} years`; help.style.color = 'var(--success)'; return true; }
+    }
+
+    function showForgotPasswordModal() { document.getElementById('forgotPasswordModal').classList.add('active'); goToForgotStep1(); }
+    function hideForgotPasswordModal() { document.getElementById('forgotPasswordModal').classList.remove('active'); if(otpTimer) clearInterval(otpTimer); }
+    function goToForgotStep1() { document.getElementById('forgotStep1').style.display = 'block'; document.getElementById('forgotStep2').style.display = 'none'; document.getElementById('forgotStep3').style.display = 'none'; if(otpTimer) clearInterval(otpTimer); }
+    function goToForgotStep2() { document.getElementById('forgotStep1').style.display = 'none'; document.getElementById('forgotStep2').style.display = 'block'; startTimer(); }
+    function goToForgotStep3() { document.getElementById('forgotStep2').style.display = 'none'; document.getElementById('forgotStep3').style.display = 'block'; if(otpTimer) clearInterval(otpTimer); }
+    
+    function startTimer() {
+        timeLeft = 600;
+        const timerElem = document.getElementById('timer');
+        if(otpTimer) clearInterval(otpTimer);
+        otpTimer = setInterval(() => {
+            timeLeft--;
+            const m = Math.floor(timeLeft / 60), s = timeLeft % 60;
+            timerElem.innerHTML = `OTP expires in ${m}:${s.toString().padStart(2,'0')}`;
+            if(timeLeft <= 0) { clearInterval(otpTimer); timerElem.innerHTML = 'OTP expired!'; }
+        }, 1000);
+    }
+
+    async function sendOTP() {
+        const email = document.getElementById('resetEmail').value;
+        const userType = document.getElementById('resetUserType').value;
+        if(!email || !userType) { showToast('Enter email and select type', 'error'); return; }
+        try {
+            const res = await fetch(`${API_BASE_URL}/forgot-password/send-otp`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, userType })
+            });
+            const data = await res.json();
+            if(res.ok) { resetEmail = email; resetUserType = userType; showToast('OTP sent!'); goToForgotStep2(); }
+            else { showToast(data.error || 'Failed to send OTP', 'error'); }
+        } catch(e) { showToast('Network error', 'error'); }
+    }
+
+    async function verifyOTP() {
+        const otp = Array.from({length:6}, (_,i) => document.getElementById(`otp${i+1}`).value).join('');
+        if(otp.length !== 6) { showToast('Enter complete OTP', 'error'); return; }
+        try {
+            const res = await fetch(`${API_BASE_URL}/forgot-password/verify-otp`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: resetEmail, otp })
+            });
+            const data = await res.json();
+            if(res.ok) { showToast('OTP verified!'); goToForgotStep3(); }
+            else { showToast(data.error || 'Invalid OTP', 'error'); }
+        } catch(e) { showToast('Network error', 'error'); }
+    }
+
+    async function resendOTP() {
+        if(!resetEmail || !resetUserType) { showToast('Session expired', 'error'); goToForgotStep1(); return; }
+        try {
+            const res = await fetch(`${API_BASE_URL}/forgot-password/send-otp`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: resetEmail, userType: resetUserType })
+            });
+            if(res.ok) { showToast('New OTP sent!'); startTimer(); }
+            else showToast('Failed to resend OTP', 'error');
+        } catch(e) { showToast('Network error', 'error'); }
+    }
+
+    async function resetPassword() {
+        const newPass = document.getElementById('newPassword').value;
+        const confirmPass = document.getElementById('confirmNewPassword').value;
+        const otp = Array.from({length:6}, (_,i) => document.getElementById(`otp${i+1}`).value).join('');
+        if(!newPass) { showToast('Enter new password', 'error'); return; }
+        if(newPass !== confirmPass) { showToast('Passwords do not match', 'error'); return; }
+        try {
+            const res = await fetch(`${API_BASE_URL}/forgot-password/reset-password`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: resetEmail, otp, newPassword: newPass, userType: resetUserType })
+            });
+            const data = await res.json();
+            if(res.ok) { showToast('Password reset! Please login.'); hideForgotPasswordModal(); showPage('login'); }
+            else { showToast(data.error || 'Reset failed', 'error'); }
+        } catch(e) { showToast('Network error', 'error'); }
+    }
+
+    async function handleStudentRegister(event) {
+        event.preventDefault();
+        const pwd = document.getElementById('studentPassword').value;
+        const confirm = document.getElementById('studentConfirmPassword').value;
+        if(pwd !== confirm) { showToast('Passwords do not match', 'error'); return; }
+        const formData = new FormData();
+        formData.append('regNo', document.getElementById('studentRegNo').value);
+        formData.append('name', document.getElementById('studentName').value);
+        formData.append('dob', document.getElementById('studentDOB').value);
+        formData.append('gender', document.getElementById('studentGender').value);
+        formData.append('email', document.getElementById('studentEmail').value);
+        formData.append('phone', document.getElementById('studentPhone').value);
+        formData.append('password', pwd);
+        formData.append('branch', document.getElementById('studentBranch').value);
+        formData.append('year', document.getElementById('studentYear').value);
+        formData.append('cgpa', document.getElementById('studentCGPA').value);
+        formData.append('backlogs', document.getElementById('studentBacklogs').value);
+        formData.append('tenth', document.getElementById('studentTenth').value);
+        formData.append('twelfth', document.getElementById('studentTwelfth').value);
+        formData.append('skills', document.getElementById('studentSkills').value);
+        const photo = document.getElementById('studentPhoto').files[0];
+        if(photo) formData.append('photo', photo);
+        try {
+            const res = await fetch(`${API_BASE_URL}/register/student`, { method: 'POST', body: formData });
+            const data = await res.json();
+            if(res.ok) { showToast('Registration successful!'); setTimeout(() => showPage('login'), 1500); }
+            else { showToast(data.error || 'Registration failed', 'error'); }
+        } catch(e) { showToast('Network error', 'error'); }
+    }
+
+    async function handleRecruiterRegister(event) {
+        event.preventDefault();
+        const pwd = document.getElementById('recruiterPassword').value;
+        const confirm = document.getElementById('recruiterConfirmPassword').value;
+        if(pwd !== confirm) { showToast('Passwords do not match', 'error'); return; }
+        const data = {
+            companyName: document.getElementById('companyName').value,
+            companyWebsite: document.getElementById('companyWebsite').value,
+            companyAddress: document.getElementById('companyAddress').value,
+            industryType: document.getElementById('industryType').value,
+            contactName: document.getElementById('contactName').value,
+            designation: document.getElementById('contactDesignation').value,
+            email: document.getElementById('contactEmail').value,
+            phone: document.getElementById('contactPhone').value,
+            password: pwd
+        };
+        try {
+            const res = await fetch(`${API_BASE_URL}/register/recruiter`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+            const resData = await res.json();
+            if(res.ok) { showToast('Registration successful!'); setTimeout(() => showPage('login'), 1500); }
+            else { showToast(resData.error || 'Registration failed', 'error'); }
+        } catch(e) { showToast('Network error', 'error'); }
+    }
+
+    // FIXED LOGIN FUNCTION - Shows toast message for invalid credentials
+    async function handleLogin(event) {
+        event.preventDefault();
+        
+        const username = document.getElementById('loginUsername').value;
+        const password = document.getElementById('loginPassword').value;
+        const userType = document.getElementById('loginUserType').value;
+        
+        if (!username || !password) {
+            showToast('Please enter username and password', 'error');
+            return;
+        }
+        
+        if (!userType) {
+            showToast('Please select user type', 'error');
+            return;
+        }
+        
+        const submitBtn = event.target.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging in...';
+        submitBtn.disabled = true;
+        
+        try {
+            const response = await fetch(`${API_BASE_URL}/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password, userType })
+            });
+            
+            let data = {};
+            try {
+                data = await response.json();
+            } catch(e) {
+                console.error("Failed to parse response:", e);
+            }
+            
+            console.log("Login response status:", response.status);
+            console.log("Login response data:", data);
+            
+            if (response.ok && data.user) {
+                currentUser = data.user;
+                showToast('Login successful!', 'success');
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                
+                if (currentUser.type === 'student') showPage('studentDashboard');
+                else if (currentUser.type === 'recruiter') showPage('recruiterDashboard');
+                else if (currentUser.type === 'coordinator') showPage('coordinatorDashboard');
+            } else {
+                // THIS SHOWS THE TOAST MESSAGE FOR INVALID CREDENTIALS
+                const errorMsg = data.error || 'Invalid credentials! Please check your username/email and password.';
+                showToast(errorMsg, 'error');
+            }
+        } catch (error) {
+            console.error('Login error:', error);
+            showToast('Network error. Please check if server is running.', 'error');
+        } finally {
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        }
+    }
+
+    function checkSavedSession() {
+        const saved = localStorage.getItem('currentUser');
+        if(saved) {
+            try {
+                currentUser = JSON.parse(saved);
+                if(currentUser.type === 'student') showPage('studentDashboard');
+                else if(currentUser.type === 'recruiter') showPage('recruiterDashboard');
+                else if(currentUser.type === 'coordinator') showPage('coordinatorDashboard');
+            } catch(e) { localStorage.removeItem('currentUser'); }
+        }
+    }
+
+    async function loadStudentDashboard(regNo) {
+        document.getElementById('studentDashboardLoader').style.display = 'block';
+        document.getElementById('studentDashboardContent').style.display = 'none';
+        try {
+            const res = await fetch(`${API_BASE_URL}/dashboard/student/${regNo}`);
+            const data = await res.json();
+            if(res.ok) {
+                const s = data.profile;
+                document.getElementById('studentProfileName').innerText = s.name || '-';
+                document.getElementById('studentProfileRegNo').innerText = s.regNo || '-';
+                document.getElementById('studentProfileBranch').innerText = s.branch || '-';
+                document.getElementById('studentProfileYear').innerText = s.year || '-';
+                document.getElementById('studentProfileCGPA').innerText = s.cgpa || '-';
+                document.getElementById('studentProfileGender').innerText = s.gender || '-';
+                document.getElementById('studentProfileTenth').innerText = s.tenth ? s.tenth + '%' : '-';
+                document.getElementById('studentProfileTwelfth').innerText = s.twelfth ? s.twelfth + '%' : '-';
+                document.getElementById('studentProfileBacklogs').innerText = s.backlogs || '0';
+                document.getElementById('studentProfilePhone').innerText = s.phone || '-';
+                document.getElementById('studentProfileEmail').innerText = s.email || '-';
+                
+                if(s.photo) {
+                    const photoUrl = s.photo.startsWith('http') ? s.photo : `${BASE_URL}/uploads/${s.photo.split('/').pop()}`;
+                    const photoImg = document.getElementById('studentProfilePhoto');
+                    photoImg.src = photoUrl;
+                    photoImg.style.display = 'block';
+                    document.getElementById('studentProfileIcon').style.display = 'none';
+                }
+                
+                const skillsDiv = document.getElementById('studentProfileSkills');
+                skillsDiv.innerHTML = '';
+                if(s.skills && s.skills.length) s.skills.forEach(skill => { const b = document.createElement('span'); b.className = 'badge badge-info'; b.innerText = skill; skillsDiv.appendChild(b); });
+                else skillsDiv.innerHTML = '<p class="text-muted">No skills listed</p>';
+                
+                const notifDiv = document.getElementById('notificationsList');
+                if(data.notifications && data.notifications.length) {
+                    notifDiv.innerHTML = data.notifications.map(n => `<div class="notification-item ${n.read ? '' : 'unread'}"><div><strong>${n.title}</strong><p class="mb-0 small">${n.message}</p><small>${new Date(n.created_at).toLocaleDateString()}</small></div><i class="fas fa-circle" style="color:${n.read ? '#ccc' : 'var(--accent)'};font-size:8px"></i></div>`).join('');
+                } else notifDiv.innerHTML = '<div class="empty-state"><i class="fas fa-bell-slash"></i><h4>No Notifications</h4></div>';
+                
+                document.getElementById('eligibleJobsCount').innerText = data.eligibleJobs?.length || 0;
+                const jobsDiv = document.getElementById('eligibleJobsList');
+                if(data.eligibleJobs && data.eligibleJobs.length) {
+                    jobsDiv.innerHTML = data.eligibleJobs.map(j => `<div class="job-card"><span class="company">${j.companyName}</span><h5 class="role">${j.title}</h5><p class="small text-muted">${j.description ? j.description.substring(0,100) : ''}...</p><div class="mb-2"><i class="fas fa-map-marker-alt"></i> ${j.location} | ${j.salary || 'Negotiable'}</div><div><span class="badge badge-info">CGPA: ${j.minCGPA || 'Any'}</span><span class="badge badge-success">Last: ${new Date(j.lastDate).toLocaleDateString()}</span></div></div>`).join('');
+                } else jobsDiv.innerHTML = '<div class="empty-state"><i class="fas fa-briefcase"></i><h4>No Eligible Jobs</h4><p>Jobs matching your profile will appear here</p></div>';
+            } else showToast('Failed to load dashboard', 'error');
+        } catch(e) { showToast('Network error', 'error'); }
+        finally { document.getElementById('studentDashboardLoader').style.display = 'none'; document.getElementById('studentDashboardContent').style.display = 'block'; }
+    }
+
+    async function loadRecruiterDashboard(email) {
+        document.getElementById('recruiterDashboardLoader').style.display = 'block';
+        document.getElementById('recruiterDashboardContent').style.display = 'none';
+        try {
+            const res = await fetch(`${API_BASE_URL}/dashboard/recruiter/${email}`);
+            const data = await res.json();
+            if(res.ok) {
+                document.getElementById('totalJobsCount').innerText = data.stats.totalJobs || 0;
+                document.getElementById('activeJobsCount').innerText = data.stats.activeJobs || 0;
+                const jobsDiv = document.getElementById('recruiterJobsList');
+                if(data.jobs && data.jobs.length) {
+                    jobsDiv.innerHTML = data.jobs.map(j => `<div class="job-card"><span class="company">${j.companyName}</span><h5 class="role">${j.title}</h5><p class="small">${j.location} | Last: ${new Date(j.lastDate).toLocaleDateString()}</p><span class="badge badge-success">${j.status}</span><button class="btn btn-sm btn-outline-primary mt-2" onclick="viewEligibleStudents('${j._id}','${j.companyName}','${j.title}')">View Eligible</button></div>`).join('');
+                } else jobsDiv.innerHTML = '<div class="empty-state"><i class="fas fa-briefcase"></i><h4>No Jobs Posted</h4><button class="btn btn-primary" onclick="showPostJobModal()">Post Your First Job</button></div>';
+            } else showToast('Failed to load dashboard', 'error');
+        } catch(e) { showToast('Network error', 'error'); }
+        finally { document.getElementById('recruiterDashboardLoader').style.display = 'none'; document.getElementById('recruiterDashboardContent').style.display = 'block'; }
+    }
+
+    async function loadCoordinatorDashboard(email) {
+        document.getElementById('coordinatorDashboardLoader').style.display = 'block';
+        document.getElementById('coordinatorDashboardContent').style.display = 'none';
+        try {
+            const res = await fetch(`${API_BASE_URL}/dashboard/coordinator/${email}`);
+            const data = await res.json();
+            if(res.ok) {
+                document.getElementById('totalStudentsCount').innerText = data.stats.totalStudents;
+                document.getElementById('totalRecruitersCount').innerText = data.stats.totalRecruiters;
+                document.getElementById('totalCoordJobsCount').innerText = data.stats.totalJobs;
+                const tbody = document.getElementById('coordinatorJobsList');
+                if(data.recentJobs && data.recentJobs.length) {
+                    tbody.innerHTML = data.recentJobs.map(j => `<tr><td>${j.companyName}</td><td>${j.title}</td><td>${new Date(j.created_at).toLocaleDateString()}</td><td>${new Date(j.lastDate).toLocaleDateString()}</td><td><span class="badge badge-success">${j.eligibleCount || 0}</span></td><td><button class="btn btn-sm btn-primary" onclick="viewEligibleStudents('${j._id}','${j.companyName}','${j.title}')">View</button><button class="btn btn-sm btn-excel ms-1" onclick="downloadExcel('${j._id}')">Excel</button></td></tr>`).join('');
+                } else tbody.innerHTML = '<tr><td colspan="6" class="text-center py-5">No jobs available</td></tr>';
+            } else showToast('Failed to load dashboard', 'error');
+        } catch(e) { showToast('Network error', 'error'); }
+        finally { document.getElementById('coordinatorDashboardLoader').style.display = 'none'; document.getElementById('coordinatorDashboardContent').style.display = 'block'; }
+    }
+
+    async function viewEligibleStudents(jobId, company, role) {
+        currentJobIdForExport = jobId;
+        document.getElementById('eligibleJobCompany').innerText = company;
+        document.getElementById('eligibleJobRole').innerText = role;
+        document.getElementById('eligibleStudentsPage').classList.add('active-page');
+        document.getElementById('eligibleStudentsLoader').style.display = 'block';
+        document.getElementById('eligibleStudentsContent').style.display = 'none';
+        try {
+            const res = await fetch(`${API_BASE_URL}/coordinator/eligible-students/${jobId}`);
+            const students = await res.json();
+            if(res.ok) {
+                document.getElementById('eligibleStudentsCount').innerText = students.length;
+                const tbody = document.getElementById('eligibleStudentsTable');
+                if(students.length) {
+                    const sorted = [...students].sort((a,b) => (a.regNo || '').localeCompare(b.regNo || ''));
+                    tbody.innerHTML = sorted.map(s => `<tr><td>${s.photo ? `<img src="${BASE_URL}/uploads/${s.photo.split('/').pop()}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;">` : '<i class="fas fa-user-circle fa-2x"></i>'}</td><td>${s.regNo}</td><td>${s.name}</td><td>${s.branch}</td><td>${s.cgpa}</td><td>${s.backlogs || 0}</td><td>${s.tenth}%</td><td>${s.twelfth}%</td><td>${s.skills ? s.skills.slice(0,3).join(',') : ''}</td><td>${s.phone}<br><small>${s.email}</small></td></tr>`).join('');
+                } else tbody.innerHTML = '<tr><td colspan="10" class="text-center py-5">No eligible students</td></tr>';
+            } else showToast('Failed to load students', 'error');
+        } catch(e) { showToast('Network error', 'error'); }
+        finally { document.getElementById('eligibleStudentsLoader').style.display = 'none'; document.getElementById('eligibleStudentsContent').style.display = 'block'; }
+    }
+
+    async function downloadExcel(jobId) { if(jobId) window.open(`${API_BASE_URL}/coordinator/export-excel/${jobId}`, '_blank'); else showToast('No job selected', 'error'); }
+    async function downloadExcelFromPage() { if(currentJobIdForExport) window.open(`${API_BASE_URL}/coordinator/export-excel/${currentJobIdForExport}`, '_blank'); else showToast('No job selected', 'error'); }
+
+    function showPostJobModal() {
+        if(!currentUser) { showToast('Please login first', 'error'); return; }
+        document.getElementById('recruiterEmail').value = currentUser.id;
+        document.getElementById('companyNameHidden').value = currentUser.companyName;
+        document.getElementById('jobLastDate').min = new Date().toISOString().split('T')[0];
+        document.getElementById('postJobModal').classList.add('active');
+    }
+    function hidePostJobModal() { document.getElementById('postJobModal').classList.remove('active'); }
+
+    async function handlePostJob(event) {
+        event.preventDefault();
+        const branches = Array.from(document.getElementById('jobBranches').selectedOptions).map(o => o.value);
+        const jobData = {
+            recruiterEmail: currentUser.id,
+            companyName: currentUser.companyName,
+            title: document.getElementById('jobTitle').value,
+            description: document.getElementById('jobDescription').value,
+            location: document.getElementById('jobLocation').value,
+            salary: document.getElementById('jobSalary').value,
+            lastDate: document.getElementById('jobLastDate').value,
+            minTenth: document.getElementById('jobMinTenth').value || 0,
+            minTwelfth: document.getElementById('jobMinTwelfth').value || 0,
+            minCGPA: document.getElementById('jobMinCGPA').value || 0,
+            branches: branches,
+            skills: document.getElementById('jobSkills').value
+        };
+        try {
+            const res = await fetch(`${API_BASE_URL}/recruiter/post-job`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(jobData) });
+            if(res.ok) { showToast('Job posted successfully!'); hidePostJobModal(); loadRecruiterDashboard(currentUser.id); }
+            else { const data = await res.json(); showToast(data.error || 'Failed to post job', 'error'); }
+        } catch(e) { showToast('Network error', 'error'); }
+    }
+
+    function openEditProfileModal() {
+        document.getElementById('editRegNo').value = currentUser?.id;
+        document.getElementById('editName').value = document.getElementById('studentProfileName').innerText;
+        document.getElementById('editEmail').value = document.getElementById('studentProfileEmail').innerText;
+        document.getElementById('editPhone').value = document.getElementById('studentProfilePhone').innerText;
+        document.getElementById('editBranch').value = document.getElementById('studentProfileBranch').innerText;
+        document.getElementById('editYear').value = document.getElementById('studentProfileYear').innerText;
+        document.getElementById('editCGPA').value = document.getElementById('studentProfileCGPA').innerText;
+        document.getElementById('editBacklogs').value = document.getElementById('studentProfileBacklogs')?.innerText || '0';
+        document.getElementById('editTenth').value = document.getElementById('studentProfileTenth').innerText.replace('%', '');
+        document.getElementById('editTwelfth').value = document.getElementById('studentProfileTwelfth').innerText.replace('%', '');
+        document.getElementById('editGender').value = (document.getElementById('studentProfileGender')?.innerText || 'male').toLowerCase();
+        const skills = Array.from(document.querySelectorAll('#studentProfileSkills .badge')).map(b => b.innerText).join(', ');
+        document.getElementById('editSkills').value = skills;
+        const photoImg = document.getElementById('studentProfilePhoto');
+        if(photoImg && photoImg.style.display !== 'none') document.getElementById('editProfilePhotoPreview').src = photoImg.src;
+        document.getElementById('editProfileModal').classList.add('active');
+    }
+    function hideEditProfileModal() { document.getElementById('editProfileModal').classList.remove('active'); }
+    function previewEditImage(input) {
+        const preview = document.getElementById('editProfilePhotoPreview');
+        if(input.files && input.files[0]) { const reader = new FileReader(); reader.onload = e => preview.src = e.target.result; reader.readAsDataURL(input.files[0]); }
+    }
+    async function handleEditProfile(event) {
+        event.preventDefault();
+        const formData = new FormData(document.getElementById('editProfileForm'));
+        try {
+            const res = await fetch(`${API_BASE_URL}/student/update-profile`, { method: 'PUT', body: formData });
+            if(res.ok) { showToast('Profile updated successfully!'); loadStudentDashboard(currentUser.id); hideEditProfileModal(); }
+            else showToast('Update failed', 'error');
+        } catch(e) { showToast('Network error', 'error'); }
+    }
+
+    function logout() { currentUser = null; localStorage.removeItem('currentUser'); showPage('home'); showToast('Logged out successfully'); }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        setTimeout(testBackendConnection, 1000);
+        const dobInput = document.getElementById('studentDOB');
+        if(dobInput) {
+            const today = new Date();
+            const maxDate = new Date(); maxDate.setFullYear(today.getFullYear() - 18);
+            dobInput.max = maxDate.toISOString().split('T')[0];
+            const helpSpan = document.createElement('small'); helpSpan.className = 'dob-help-text'; helpSpan.id = 'dobHelp'; helpSpan.innerText = 'Select your date of birth'; dobInput.parentNode.appendChild(helpSpan);
+            dobInput.addEventListener('change', () => validateDOB(dobInput));
+        }
+        checkSavedSession();
+    });
+</script>
+</body>
+</html>
